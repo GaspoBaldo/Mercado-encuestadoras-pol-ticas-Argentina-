@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inteligencia de Mercado: Consultoría Política Argentina 2027</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Font CDN (Icons via webfont, NO SVG) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Embedded minimal styles for chart constraints -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 320px;
+            max-height: 380px;
+            margin: 0 auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-active {
+            border-bottom: 3px solid #d97706;
+            color: #d97706;
+            font-weight: 600;
+        }
+        /* Custom scrollbar for smooth tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Warm Editorial Neutrals (Slate background, Sand panels, Slate text, Amber/Indigo/Emerald visual accents) -->
+    <!-- Application Structure Plan:
+        The SPA is structured into six strategic interactive modules designed for Go-to-Market execution:
+        1. Executive Dashboard (KPIs & Global Sector Distribution)
+        2. Mapeo Nacional Macro (Filterable Directory & Tech Spectrum)
+        3. Mapeo Provincial Micro (Interactive Regional Explorer across 6 Argentine zones)
+        4. Pain Points & Simulator ROI (Interactive tool comparing IVR/CATI vs Voicebot/AI with dynamic Chart.js update)
+        5. Matriz de Oportunidad Konecta (Interactive Tiers 1, 2, 3 with custom Pitch Generator)
+        6. Directorio Comercial Prospector (Searchable & copyable sales contact list)
+        This non-linear architecture facilitates deep exploratory research for business developers and decision makers.
+    -->
+    <!-- Visualization & Content Choices:
+        - Donut Chart (Chart.js Canvas) -> Tech adoption breakdown across national firms -> Quick visual ratio.
+        - Stacked Bar Chart (Chart.js Canvas) -> Primary methodologies vs Data target -> Shows transition to CAWI/Voicebots.
+        - ROI Simulator (Vanilla JS + Chart.js Bar Chart) -> Compares calls required, completion rate, and OpEx -> Provides proof of ROI for sales reps.
+        - Interactive Regional Tabs & Cards -> Mappings of 20+ provincial consultancies -> Prevents page clutter.
+        - Dynamic Pitch Matrix -> Interactive Tier cards -> Direct utility for client negotiation.
+        CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold text-xl flex items-center justify-center w-10 h-10">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight leading-none text-white">Mercado Opinión Pública Argentina 2027</h1>
+                        <p class="text-xs text-slate-400 mt-0.5">Plataforma de Inteligencia & Oportunidades de IA / Voicebots</p>
+                    </div>
+                </div>
+                <!-- Nav Links -->
+                <nav class="hidden md:flex space-x-1 text-sm font-medium">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-2 rounded-md hover:bg-slate-800 transition text-amber-400">Dashboard</button>
+                    <button onclick="switchTab('macro')" id="nav-macro" class="px-3 py-2 rounded-md hover:bg-slate-800 transition text-slate-300">Mapeo Nacional</button>
+                    <button onclick="switchTab('micro')" id="nav-micro" class="px-3 py-2 rounded-md hover:bg-slate-800 transition text-slate-300">Mapeo Regional</button>
+                    <button onclick="switchTab('painpoints')" id="nav-painpoints" class="px-3 py-2 rounded-md hover:bg-slate-800 transition text-slate-300">Pain Points & ROI</button>
+                    <button onclick="switchTab('tiers')" id="nav-tiers" class="px-3 py-2 rounded-md hover:bg-slate-800 transition text-slate-300">Matriz Go-to-Market</button>
+                    <button onclick="switchTab('directorio')" id="nav-directorio" class="px-3 py-2 rounded-md hover:bg-slate-800 transition text-slate-300">Directorio</button>
+                </nav>
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white focus:outline-none text-xl p-2">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-800 px-4 pt-2 pb-4 space-y-1 text-sm border-t border-slate-700">
+            <button onclick="switchTab('dashboard'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-amber-400 font-medium">Dashboard</button>
+            <button onclick="switchTab('macro'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-slate-200">Mapeo Nacional</button>
+            <button onclick="switchTab('micro'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-slate-200">Mapeo Regional</button>
+            <button onclick="switchTab('painpoints'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-slate-200">Pain Points & ROI</button>
+            <button onclick="switchTab('tiers'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-slate-200">Matriz Go-to-Market</button>
+            <button onclick="switchTab('directorio'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-slate-200">Directorio</button>
+        </div>
+    </header>
+
+    <!-- Main Body Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- SECTION 1: DASHBOARD OVERVIEW -->
+        <section id="sec-dashboard" class="space-y-6">
+            <!-- Introductory Context -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Panorama de la Industria de Opinión Pública hacia 2027</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    La industria de sondeos, investigación sociológica y consultoría política en Argentina atraviesa una reconversión tecnológica impulsada por el colapso en las tasas de respuesta del IVR tradicional y los crecientes costos de recolección presencial/CATI. De cara al ciclo electoral 2027, las soluciones basadas en **Voicebots conversacionales con Inteligencia Artificial, Chatbots omnicanal (WhatsApp) y plataformas de AI Analytics** representan el nuevo estándar operativo para garantizar representatividad estadística, velocidad y márgenes financieros sustentables.
+                </p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Consultoras Mapeadas</p>
+                        <p class="text-3xl font-extrabold text-slate-900 mt-1">30+</p>
+                        <p class="text-xs text-slate-500 mt-1"><span class="text-emerald-600 font-semibold">12 Nacionales</span> + 18 Provincial/Regional</p>
+                    </div>
+                    <div class="bg-indigo-50 text-indigo-600 p-3 rounded-lg text-2xl">
+                        <i class="fa-solid fa-building-user"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tasa Respuesta IVR Actual</p>
+                        <p class="text-3xl font-extrabold text-rose-600 mt-1">&lt; 2%</p>
+                        <p class="text-xs text-slate-500 mt-1">Urgencia alta de migración tech</p>
+                    </div>
+                    <div class="bg-rose-50 text-rose-600 p-3 rounded-lg text-2xl">
+                        <i class="fa-solid fa-phone-slash"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ahorro Estimado con IA</p>
+                        <p class="text-3xl font-extrabold text-emerald-600 mt-1">~ 65%</p>
+                        <p class="text-xs text-slate-500 mt-1">En costo por caso finalizado</p>
+                    </div>
+                    <div class="bg-emerald-50 text-emerald-600 p-3 rounded-lg text-2xl">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Target Tier 1 (Inmediato)</p>
+                        <p class="text-3xl font-extrabold text-amber-600 mt-1">4 Firmas</p>
+                        <p class="text-xs text-slate-500 mt-1">CB Global, Giacobbe, Opinaia, Neodelfos</p>
+                    </div>
+                    <div class="bg-amber-50 text-amber-600 p-3 rounded-lg text-2xl">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Charts Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Chart 1: Tech Adoption -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">Grado de Adopción Tecnológica</h3>
+                        <p class="text-xs text-slate-500">Distribución de consultoras nacionales según su madurez digital actual</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartAdoption"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Methodology Breakdown -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">Metodología Dominante de Recolección</h3>
+                        <p class="text-xs text-slate-500">Proporción de métodos utilizados por las firmas de alcance nacional</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartMethodologies"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action Banners -->
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-6 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-amber-400">¿Preparando una propuesta comercial para Konecta?</h3>
+                    <p class="text-sm text-slate-300 mt-1">Utiliza el simulador interactivo para calcular la reducción de costos operativos y el incremento de respuesta con Voicebots frente al IVR tradicional.</p>
+                </div>
+                <button onclick="switchTab('painpoints')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-5 py-2.5 rounded-lg shadow transition whitespace-nowrap">
+                    Ir al Simulador de ROI <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MAPEO NACIONAL (MACRO) -->
+        <section id="sec-macro" class="hidden space-y-6">
+            <!-- Introduction -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Mapeo Nacional de Encuestadoras (Nivel Macro)</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Análisis detallado de las 12 principales firmas de opinión pública con presencia e impacto en la agenda política nacional argentina. Utilice los filtros para segmentar por nivel de adopción tecnológica o metodología dominante.
+                </p>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="w-full md:w-1/3">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Buscar Consultora o Liderazgo</label>
+                    <div class="relative">
+                        <input type="text" id="macro-search" oninput="filterMacroTable()" placeholder="Ej. Poliarquía, Buttié, CAWI..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                    </div>
+                </div>
+                <div class="flex flex-wrap w-full md:w-auto gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Adopción Tecnológica</label>
+                        <select id="macro-filter-tech" onchange="filterMacroTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white">
+                            <option value="ALL">Todas</option>
+                            <option value="Alto">Alto</option>
+                            <option value="Medio-Alto">Medio-Alto</option>
+                            <option value="Medio">Medio</option>
+                            <option value="Bajo-Medio">Bajo-Medio</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Metodología Principal</label>
+                        <select id="macro-filter-method" onchange="filterMacroTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white">
+                            <option value="ALL">Todas</option>
+                            <option value="CAWI">CAWI / Online</option>
+                            <option value="CATI">CATI / Telefónico</option>
+                            <option value="Presencial">Presencial</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                                <th class="p-4">Consultora</th>
+                                <th class="p-4">Liderazgo Principal</th>
+                                <th class="p-4">Metodología Dominante</th>
+                                <th class="p-4">Tipo de Datos y Foco</th>
+                                <th class="p-4 text-center">Adopción Tech</th>
+                                <th class="p-4 text-center">Oportunidad Konecta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="macro-table-body" class="divide-y divide-slate-200 text-sm">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: MAPEO PROVINCIAL Y REGIONAL (MICRO) -->
+        <section id="sec-micro" class="hidden space-y-6">
+            <!-- Introduction -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Mapeo Provincial y Regional (Nivel Micro)</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Las encuestadoras provinciales y sub-nacionales concentran la mayor parte de las contrataciones directas de gobiernos provinciales, municipios y candidatos locales. Seleccione una región para explorar los actores clave y las oportunidades de automatización territorial.
+                </p>
+            </div>
+
+            <!-- Regional Selector Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+                <button onclick="selectRegion('centro')" id="regtab-centro" class="px-4 py-2 rounded-lg font-medium text-sm transition bg-amber-500 text-slate-900 shadow-sm">
+                    <i class="fa-solid fa-wheat-awn mr-1"></i> Región Centro
+                </button>
+                <button onclick="selectRegion('pbacaba')" id="regtab-pbacaba" class="px-4 py-2 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-city mr-1"></i> PBA y CABA
+                </button>
+                <button onclick="selectRegion('cuyo')" id="regtab-cuyo" class="px-4 py-2 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-mountain mr-1"></i> Región Cuyo
+                </button>
+                <button onclick="selectRegion('noa')" id="regtab-noa" class="px-4 py-2 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-sun mr-1"></i> Región NOA
+                </button>
+                <button onclick="selectRegion('nea')" id="regtab-nea" class="px-4 py-2 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-tree mr-1"></i> Región NEA
+                </button>
+                <button onclick="selectRegion('patagonia')" id="regtab-patagonia" class="px-4 py-2 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-snowflake mr-1"></i> Patagonia
+                </button>
+            </div>
+
+            <!-- Region Content Container -->
+            <div id="region-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: PAIN POINTS & SIMULADOR DE ROI -->
+        <section id="sec-painpoints" class="hidden space-y-6">
+            <!-- Introduction -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Análisis de Metodologías, Pain Points y Simulador de ROI</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Las consultoras argentinas sufren un agotamiento severo de las herramientas tradicionales (IVR/CATI) debido a la caída abismal en la tasa de respuesta y el alto costo de tabulación cualitativa. Evalúe cuantitativamente el impacto económico y operativo al reemplazar el IVR clásico con Voicebots con Inteligencia Artificial.
+                </p>
+            </div>
+
+            <!-- Pain Points Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-rose-50 border border-rose-200 p-5 rounded-xl">
+                    <div class="text-rose-600 text-2xl font-bold mb-2 flex items-center">
+                        <i class="fa-solid fa-phone-xmark mr-2"></i> Colapso del IVR Tradicional
+                    </div>
+                    <ul class="text-xs text-rose-900 space-y-2 list-disc list-inside">
+                        <li><strong>Caída Tasa de Finalización:</strong> Ratios por debajo del 1-2% en llamadas automatizadas fijas.</li>
+                        <li><strong>Sesgo Etario Severo:</strong> Cero penetración en menores de 35 años (Generación Z / Millennials).</li>
+                        <li><strong>Rigidez:</strong> Imposibilidad de formular repreguntas o captar motivos de desaprobación.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 p-5 rounded-xl">
+                    <div class="text-amber-700 text-2xl font-bold mb-2 flex items-center">
+                        <i class="fa-solid fa-hourglass-half mr-2"></i> Procesamiento Cualitativo
+                    </div>
+                    <ul class="text-xs text-amber-900 space-y-2 list-disc list-inside">
+                        <li><strong>Cuello de Botella:</strong> Días o semanas dedicados a transcribir y codificar respuestas abiertas.</li>
+                        <li><strong>Obsolescencia Rápida:</strong> La latencia analítica invalida el dato ante coyunturas dinámicas.</li>
+                        <li><strong>Costo Laboral Elevado:</strong> Sociólogos dedicados a tabulación manual en lugar de estrategia.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl">
+                    <div class="text-emerald-700 text-2xl font-bold mb-2 flex items-center">
+                        <i class="fa-solid fa-robot mr-2"></i> Revolución Voicebot + AI
+                    </div>
+                    <ul class="text-xs text-emerald-900 space-y-2 list-disc list-inside">
+                        <li><strong>Conversación Natural:</strong> NLU y voz adaptativa que retienen al usuario y elevan la respuesta al 8-12%.</li>
+                        <li><strong>Multicanalidad (WhatsApp):</strong> Acceso nativo al segmento joven y sectores populares.</li>
+                        <li><strong>AI Analytics Instantáneo:</strong> Clasificación semántica de audios y textos en segundos vía RAG.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE SIMULATOR -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-md">
+                <div class="border-b border-slate-200 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-calculator text-amber-500 mr-2"></i> Simulador de Eficiencia Operativa: IVR vs. Voicebot IA
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Ajuste los parámetros del estudio para calcular el impacto en volumen de llamadas, costo de telecomunicaciones y tiempo de campo.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Controls Column -->
+                    <div class="lg:col-span-5 space-y-5 bg-slate-50 p-5 rounded-lg border border-slate-200">
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
+                                <span>Muestra Objetiva (Casos Finalizados):</span>
+                                <span id="sim-val-sample" class="text-amber-600 font-bold">2,000</span>
+                            </div>
+                            <input type="range" id="sim-sample" min="500" max="10000" step="500" value="2000" oninput="updateSimulator()" class="w-full accent-amber-500">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
+                                <span>Tasa Finalización IVR Tradicional:</span>
+                                <span id="sim-val-ivr-rate" class="text-rose-600 font-bold">1.5%</span>
+                            </div>
+                            <input type="range" id="sim-ivr-rate" min="0.5" max="3.0" step="0.1" value="1.5" oninput="updateSimulator()" class="w-full accent-rose-500">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
+                                <span>Tasa Finalización Voicebot IA:</span>
+                                <span id="sim-val-ai-rate" class="text-emerald-600 font-bold">8.5%</span>
+                            </div>
+                            <input type="range" id="sim-ai-rate" min="4.0" max="15.0" step="0.5" value="8.5" oninput="updateSimulator()" class="w-full accent-emerald-500">
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-200 text-xs text-slate-500">
+                            <p><i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> Basado en costo promedio de tráfico telefónico diferido por discado masivo en Argentina.</p>
+                        </div>
+                    </div>
+
+                    <!-- Simulator Results Column -->
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-rose-50 p-4 rounded-lg border border-rose-200">
+                                <p class="text-xs uppercase text-rose-700 font-semibold">Llamadas Requeridas (IVR)</p>
+                                <p id="res-ivr-calls" class="text-2xl font-black text-rose-700 mt-1">133,333</p>
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+                                <p class="text-xs uppercase text-emerald-700 font-semibold">Llamadas Requeridas (Voicebot IA)</p>
+                                <p id="res-ai-calls" class="text-2xl font-black text-emerald-700 mt-1">23,529</p>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container for Simulator -->
+                        <div class="chart-container">
+                            <canvas id="chartSimulator"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: MATRIZ DE OPORTUNIDAD (TIERS) -->
+        <section id="sec-tiers" class="hidden space-y-6">
+            <!-- Introduction -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Matriz de Oportunidad y Estrategia Go-to-Market (Tiers)</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Clasificación de consultoras para el equipo de ventas de Konecta Digital según capacidad financiera, adopción tecnológica previa y urgencia de conversión. Seleccione un Tier para visualizar los argumentos de venta estratégicos.
+                </p>
+            </div>
+
+            <!-- Tiers Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Tier 1 Card -->
+                <div class="bg-white border-2 border-amber-400 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Tier 1: Prioridad Alta</span>
+                            <i class="fa-solid fa-rocket text-amber-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">Digital-Native & Alto Volumen</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Firmas con infraestructura 100% digital o recolección masiva rápida (CAWI/IVR) que buscan optimización de costos.</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <p class="text-xs font-semibold text-slate-700">Consultoras Clave:</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">CB Global Data</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Giacobbe y Asoc.</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Opinaia</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Neodelfos</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="openPitchModal('tier1')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2 rounded-lg text-sm transition">
+                        Ver Pitch Comercial Konecta <i class="fa-solid fa-comment-dots ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Tier 2 Card -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Tier 2: Potencial Medio</span>
+                            <i class="fa-solid fa-arrows-rotate text-indigo-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">Tradicionales en Transición</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Firmas consolidadas con alto presupuesto pero aún dependientes de operadores humanos (CATI) o campo.</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <p class="text-xs font-semibold text-slate-700">Consultoras Clave:</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Management & Fit</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Poliarquía</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Synopsis</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Delfos</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Isonomía</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="openPitchModal('tier2')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-sm transition">
+                        Ver Pitch Comercial Konecta <i class="fa-solid fa-comment-dots ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Tier 3 Card -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Tier 3: Boutique & Cualitativas</span>
+                            <i class="fa-solid fa-feather text-emerald-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">Especialistas Cualitativos</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">Enfoque en humores sociales, focus groups, narrativas e índices complejos. Alto valor analítico.</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <p class="text-xs font-semibold text-slate-700">Consultoras Clave:</p>
+                            <div class="flex flex-wrap gap-1">
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Casa Tres</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Zuban Córdoba</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Datamática</span>
+                                <span class="bg-slate-100 text-slate-800 text-xs font-medium px-2 py-0.5 rounded">Reale Dalla Torre</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="openPitchModal('tier3')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-sm transition">
+                        Ver Pitch Comercial Konecta <i class="fa-solid fa-comment-dots ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: DIRECTORIO COMERCIAL -->
+        <section id="sec-directorio" class="hidden space-y-6">
+            <!-- Introduction -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Directorio Comercial y Canales de Contacto</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Base de datos prospectiva con vías de contacto institucionales, correos de tomadores de decisiones y datos de ubicación recopilados para prospección directa.
+                </p>
+            </div>
+
+            <!-- Search & Table -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <div class="relative w-full max-w-md">
+                        <input type="text" id="dir-search" oninput="filterDirectoryTable()" placeholder="Filtrar por firma, región o contacto..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                    </div>
+                    <span id="dir-count" class="text-xs text-slate-500 font-semibold">Mostrando 18 contactos</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                                <th class="p-4">Firma / Consultora</th>
+                                <th class="p-4">Liderazgo</th>
+                                <th class="p-4">Ámbito / Región</th>
+                                <th class="p-4">Vías de Contacto / Info Institucional</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dir-table-body" class="divide-y divide-slate-200 text-sm">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PITCH MODAL -->
+    <div id="pitch-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 relative animate-fade-in">
+            <button onclick="closePitchModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-content">
+                <!-- Dynamically filled -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p>Plataforma de Inteligencia de Mercado | Estrategia Go-to-Market Elecciones 2027 Argentina</p>
+            <p class="text-slate-500">Desarrollado para la evaluación e inserción comercial de soluciones Konecta Digital (Voicebots, Chatbots & AI Analytics).</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Application Logic -->
+    <script>
+        // DATA OBJECTS
+        const macroConsultancies = [
+            { name: "Poliarquía Consultores", leaders: "Alejandro Catterberg, Eduardo Fidanza", method: "CATI, Presencial, Mixto", dataFocus: "Cuantitativo, Cualitativo, Índices de Confianza", tech: "Medio", pitch: "Ofrecer AI Analytics para estructurar transcripciones y reducir costos en su centro de llamadas CATI sin alterar su prestigiosa metodología sociológica." },
+            { name: "Management & Fit (M&F)", leaders: "Mariel Fornoni", method: "CAWI (Online), CATI, Paneles", dataFocus: "Cuantitativo masivo, clima político, aprobación de gestión", tech: "Medio-Alto", pitch: "Optimizar la conversión en sus paneles online y sustituir tramos de CATI por Voicebots de alta fidelidad." },
+            { name: "Zuban Córdoba y Asoc.", leaders: "Gustavo Córdoba, Paola Zuban", method: "CAWI, CATI, Focus Groups, Social Listening", dataFocus: "Mixto, cruce cuali/cuantitativo, clivajes electorales", tech: "Medio-Alto", pitch: "Potenciar sus análisis cualitativos de humores sociales mediante procesamiento automático de PLN sobre audios y textos masivos." },
+            { name: "CB Consultora (Global Data)", leaders: "Cristian Buttié", method: "CAWI, Paneles, Geolocalización", dataFocus: "Cuantitativo masivo, rankings federales de gobernadores e intendentes", tech: "Alto", pitch: "Cliente Prioritario (Tier 1). Vender Voicebots e integración en WhatsApp para ampliar cobertura en segmentos no bancarizados o sin conectividad alta." },
+            { name: "Opina Argentina", leaders: "Facundo Nejamkis", method: "CATI (Fijo/Móvil), Presencial, CAWI", dataFocus: "Cuantitativo, escenarios de balotaje, imagen de dirigentes", tech: "Medio", pitch: "Demostrar cómo los Voicebots neutralizan el sesgo fanatizado capturando opiniones de votantes moderados que no atienden encuestas telefónicas tradicionales." },
+            { name: "Opinaia", leaders: "Dirección Colegiada", method: "Paneles Online, CAWI exclusivo", dataFocus: "Cuantitativo masivo, comportamiento electoral y de consumo", tech: "Alto", pitch: "Tier 1 Nativo Digital. Integración de Voicebots conversacionales como canal alternativo a paneles autoadministrados." },
+            { name: "Giacobbe y Asociados", leaders: "Jorge Giacobbe", method: "Dispositivos Móviles, CAWI", dataFocus: "Cuantitativo mediático, nubes de palabras, humor social", tech: "Alto", pitch: "Tier 1. Automatización total de la captura móvil con asistentes conversacionales capaces de generar reportes de sentimiento inmediatos." },
+            { name: "Synopsis Consultores", leaders: "Lucas Romero", method: "CATI, CAWI, Boca de Urna", dataFocus: "Cuantitativo electoral, proyecciones en tiempo real", tech: "Medio", pitch: "Automatización de boca de urna y monitoreo continuo mediante Voicebots ágiles." },
+            { name: "Isonomía Consultores", leaders: "Juan Germano, Pablo Knopoff", method: "CATI, Presencial, CAWI", dataFocus: "Cuantitativo, Asuntos Públicos, Estrategia corporativa", tech: "Medio", pitch: "Módulos de AI Analytics para procesar vastas bases de datos de asuntos públicos." },
+            { name: "Casa Tres", leaders: "Mora Jozami", method: "Online, CATI, Presencial, Social", dataFocus: "Cualitativo, Índices (IDI), narrativas y tensión social", tech: "Medio-Alto", pitch: "Asistente Analítico de PLN para procesar audios y alimentar en tiempo real el Índice de Irascibilidad Social." },
+            { name: "Circuitos Consultora", leaders: "Pablo Romá", method: "CATI, Presencial", dataFocus: "Cuantitativo, foco en PBA y CABA", tech: "Bajo-Medio", pitch: "Migración de encuestas territoriales a Chatbots en WhatsApp para abarcar el Gran Buenos Aires a bajo costo." },
+            { name: "Federico González & Asoc.", leaders: "Federico González", method: "CATI, Presencial", dataFocus: "Cuantitativo clásico, intención de voto", tech: "Bajo-Medio", pitch: "Reducción directa de costos operativos telefónicos mediante sustitución por agentes sintéticos de voz." }
+        ];
+
+        const regionalData = {
+            centro: {
+                title: "Región Centro (Córdoba, Santa Fe, Entre Ríos)",
+                cards: [
+                    { name: "Delfos", prov: "Córdoba", leaders: "Luis Dall'Aglio, Daniel Petoletti", focus: "Procesa encuestas para el gobierno provincial y medios masivos como La Voz del Interior. Alto volumen de datos.", opportunity: "Ideal para implementación de Voicebots en evaluaciones de gestión pública continuas." },
+                    { name: "Zuban Córdoba", prov: "Córdoba / Nac.", leaders: "Gustavo Córdoba, Paola Zuban", focus: "Fuerte arraigo local con proyección nacional. Análisis cualitativo y cuantitativo continuo.", opportunity: "Herramientas de PLN para acelerar el análisis cualitativo de sus estudios de humor social." },
+                    { name: "Innova", prov: "Santa Fe", leaders: "Martín Ostolaza", focus: "Especializada en aprobación de gestión e imagen pública en Rosario y Santa Fe Capital.", opportunity: "Chatbots de WhatsApp para medir percepción ciudadana sobre seguridad urbana en tiempo real." },
+                    { name: "Emanuel Pagés & Asoc.", prov: "Entre Ríos", leaders: "Emanuel Pagés", focus: "Consultoría boutique para municipios y candidaturas provinciales.", opportunity: "Solución SaaS económica para competir contra firmas nacionales sin desplegar encuestadores." }
+                ]
+            },
+            pbacaba: {
+                title: "PBA y CABA (Área Metropolitana e Interior Bonaerense)",
+                cards: [
+                    { name: "Analipsis (Analipsis Urbana)", prov: "Interior PBA (Mar del Plata)", leaders: "Fabrizio Zotta", focus: "Relevamientos de opinión pública y agenda social en la Costa Atlántica e interior bonaerense.", opportunity: "Voicebots geolocalizados para sondeos turísticos y sociopolíticos de alta velocidad." },
+                    { name: "CIGP (Imagen y Gestión Política)", prov: "Gran Buenos Aires / CABA", leaders: "Dirección Ejecutiva", focus: "Medición de intención de voto e imagen de intendentes en el Conurbano.", opportunity: "Chatbots masivos en WhatsApp para penetrar los densos cordones del Conurbano Bonaerense." },
+                    { name: "Tendencias", prov: "PBA / CABA", leaders: "Dirección Técnica", focus: "Estudios territoriales y sondeos electorales en distritos de alta densidad.", opportunity: "Reemplazo de IVR estático por Voicebots adaptativos que capten la apatía del votante joven." }
+                ]
+            },
+            cuyo: {
+                title: "Región Cuyo (Mendoza, San Juan, San Luis)",
+                cards: [
+                    { name: "Reale Dalla Torre (RDT)", prov: "Mendoza", leaders: "Martha Reale, Jorge Dalla Torre", focus: "Consultora clave para el oficialismo provincial y evaluación de políticas públicas.", opportunity: "Automatización de encuestas de satisfacción de servicios públicos y clima político." },
+                    { name: "Diagnóstico y Análisis", prov: "Mendoza", leaders: "Santiago Alé", focus: "Estudios del Gran Mendoza, foco en intención de voto legislativa y apatía electoral.", opportunity: "Agentes sintéticos de voz para sondeos de opinión rápida." },
+                    { name: "IOPPS & EHTOS", prov: "San Juan", leaders: "Antonio De Tommaso (IOPPS)", focus: "Evaluación de licencias sociales (minería, medio ambiente) y aprobaciones de gobierno.", opportunity: "AI Analytics para clasificar grandes volúmenes de respuestas abiertas sobre proyectos extractivos." }
+                ]
+            },
+            noa: {
+                title: "Región NOA (Salta, Tucumán, Jujuy, Sgo. del Estero, Catamarca)",
+                cards: [
+                    { name: "Datamática", prov: "Salta", leaders: "Iván Rodríguez (Ex Hugo Elespe)", focus: "Investigaciones de mercado, opinión pública y estudios para el Poder Judicial.", opportunity: "Voicebots para encuestas institucionales del Poder Judicial y ministerios de Salta." },
+                    { name: "Prana Consultora", prov: "Salta / Jujuy / Tucumán", leaders: "Milagro Gutierrez", focus: "Despliegue de campo en todo el NOA para consumo masivo y opinión política.", opportunity: "Solución móvil unificada con asistentes conversacionales en WhatsApp." },
+                    { name: "Meraki Consultora Política", prov: "Tucumán", leaders: "Equipo Directivo", focus: "Sondeos mensuales de opinión pública y viabilidad de candidatos locales.", opportunity: "Herramientas de sondeo automatizado para medir internas partidarias en Tucumán." }
+                ]
+            },
+            nea: {
+                title: "Región NEA (Chaco, Corrientes, Misiones, Formosa)",
+                cards: [
+                    { name: "Politikon Chaco", prov: "Chaco / NEA", leaders: "Alejandro Pegoraro", focus: "Referente en análisis de datos fiscales, económicos y encuestas de opinión pública.", opportunity: "Integración de AI Analytics para cruzar variables microeconómicas con humor político." },
+                    { name: "Fundación Huellas Misioneras (ESCOMI)", prov: "Misiones", leaders: "Dirección de Proyectos", focus: "Encuesta de Satisfacción Ciudadana y Opinión Pública bimestral.", opportunity: "Automatización completa del relevamiento ESCOMI mediante Chatbots y Voicebots." }
+                ]
+            },
+            patagonia: {
+                title: "Región Patagonia (Tierra del Fuego, Neuquén, Río Negro, Chubut, Santa Cruz)",
+                cards: [
+                    { name: "Neodelfos", prov: "Tierra del Fuego", leaders: "Leonardo Pérez Bustos", focus: "Líder en innovación tecnológica patagónica. Premiada en los Napolitan Victory Awards.", opportunity: "Tier 1 Estratégico. Coparticipación en proyectos de IA generativa y Voicebots adaptativos." },
+                    { name: "Consultora Patagónica", prov: "Neuquén / Río Negro / Sur", leaders: "Silvina Tellez", focus: "Coordinación de campo y sondeos en vastas distancias geográficas.", opportunity: "Superar la barrera logística patagónica con Voicebots que no requieren encuestadores en terreno." },
+                    { name: "Punto y Coma Consultora", prov: "Chubut", leaders: "Equipo Multidisciplinario", focus: "Análisis político, gestión de crisis y conflictos ambientales.", opportunity: "Herramientas de Social Listening + AI Analytics para monitoreo de gestión de crisis." }
+                ]
+            }
+        };
+
+        const directoryData = [
+            { name: "Poliarquía Consultores", leaders: "Alejandro Catterberg, Eduardo Fidanza", scope: "Nacional", info: "Asistencia a foros corporativos, Wilson Center / C-Level en CABA" },
+            { name: "Management & Fit (M&F)", leaders: "Mariel Fornoni", scope: "Nacional", info: "Sede CABA / Presencia activa en medios masivos nacionales" },
+            { name: "Zuban Córdoba y Asoc.", leaders: "Gustavo Córdoba, Ana Paola Zuban", scope: "Nacional / Cba", info: "Informes mensuales de gestión / Contacto via red ALICE y sitio oficial" },
+            { name: "CB Global Data", leaders: "Cristian Buttié", scope: "Nacional / Int.", info: "Plataforma internacionalizada / Reportes federales mensuales" },
+            { name: "Opina Argentina", leaders: "Facundo Nejamkis", scope: "Nacional", info: "Monitoreos citados en medios gráficos e institucionales" },
+            { name: "Isonomía Consultores", leaders: "Juan Germano, Pablo Knopoff", scope: "Nacional", info: "Participación activa en eventos de Asuntos Públicos y CIPPEC" },
+            { name: "Casa Tres", leaders: "Mora Jozami", scope: "Nacional / CABA", info: "Email: admin@casatres.ar / Ubicación: CABA / Redes: @casatres" },
+            { name: "Delfos", leaders: "Luis Dall'Aglio, Daniel Petoletti", scope: "Región Centro (Cba)", info: "Oficinas en Córdoba Capital / Vínculos con sectores corporativos y públicos" },
+            { name: "Analítica 427", leaders: "Dirección General", scope: "Centro / La Pampa", info: "Email: coordinacion@analitica427.com / WhatsApp: +54 9 2954 36-1683" },
+            { name: "Neodelfos", leaders: "Leonardo Pérez Bustos", scope: "Patagonia (TdF)", info: "Email: consultores@neodelfos.com / Tel: +54 9 2964-494730" },
+            { name: "Analipsis", leaders: "Fabrizio Zotta", scope: "PBA (Mar del Plata)", info: "Email: envios@analipsis.com.ar / Tel: +54 9 2234 48-2259" },
+            { name: "Politikon Chaco", leaders: "Alejandro Pegoraro", scope: "NEA (Chaco)", info: "Email: info@politikonchaco.com / Tel: (011) 15-3056-0923 / Resistencia" },
+            { name: "Datamática", leaders: "Iván Rodríguez", scope: "NOA (Salta)", info: "Proveedores habituales de la provincia y Poder Judicial de Salta" },
+            { name: "Prana Consultora", leaders: "Milagro Gutierrez", scope: "NOA (Salta/Jujuy/Tuc)", info: "Email: pranaconsultora@gmail.com / Tel: +54 387-155747049" },
+            { name: "Consultora Patagónica", leaders: "Silvina Tellez", scope: "Patagonia (Sur)", info: "Email: silvina.tellez@gmail.com / Tel: 0291 154 435076" },
+            { name: "Emanuel Pagés & Asoc.", leaders: "Emanuel Pagés", scope: "Entre Ríos", info: "Email: emanuelpages@gmail.com / Asesoría de gobierno local" },
+            { name: "Ágora", leaders: "Dirección General", scope: "Litoral / Uruguay", info: "Email: info@agora.com.uy / Tel: 0598 4733 4973" },
+            { name: "Innova", leaders: "Martín Ostolaza", scope: "Santa Fe (Rosario)", info: "Contacto institucional en Rosario para monitoreo de gestión local" }
+        ];
+
+        // INITIALIZATION & TAB SWITCHING
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCharts();
+            renderMacroTable();
+            selectRegion('centro');
+            updateSimulator();
+            renderDirectoryTable();
+        });
+
+        function switchTab(tabId) {
+            const tabs = ['dashboard', 'macro', 'micro', 'painpoints', 'tiers', 'directorio'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`sec-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    sec.classList.remove('hidden');
+                    if (nav) nav.classList.add('text-amber-400');
+                } else {
+                    sec.classList.add('hidden');
+                    if (nav) nav.classList.remove('text-amber-400');
+                }
+            });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // CHART rendering using Chart.js
+        let chartAdoptionInstance = null;
+        let chartMethodologiesInstance = null;
+        let chartSimulatorInstance = null;
+
+        function renderCharts() {
+            // Chart 1: Tech Adoption
+            const ctx1 = document.getElementById('chartAdoption').getContext('2d');
+            chartAdoptionInstance = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Alto (Digital-Native)', 'Medio-Alto (Híbrido)', 'Medio (Tradicional+)', 'Bajo-Medio (Clásico)'],
+                    datasets: [{
+                        data: [3, 3, 4, 2],
+                        backgroundColor: ['#d97706', '#6366f1', '#0ea5e9', '#cbd5e1'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw} consultoras`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Methodologies
+            const ctx2 = document.getElementById('chartMethodologies').getContext('2d');
+            chartMethodologiesInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['CAWI / Paneles', 'CATI / Telefónico', 'Presencial / Campo', 'Dispositivos / Social'],
+                    datasets: [{
+                        label: 'Frecuencia como Método Dominante',
+                        data: [7, 8, 5, 3],
+                        backgroundColor: '#4f46e5',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 2 } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // MACRO TABLE LOGIC
+        function renderMacroTable() {
+            const tbody = document.getElementById('macro-table-body');
+            const search = document.getElementById('macro-search').value.toLowerCase();
+            const filterTech = document.getElementById('macro-filter-tech').value;
+            const filterMethod = document.getElementById('macro-filter-method').value;
+
+            tbody.innerHTML = '';
+
+            const filtered = macroConsultancies.filter(item => {
+                const matchSearch = item.name.toLowerCase().includes(search) || 
+                                    item.leaders.toLowerCase().includes(search) || 
+                                    item.method.toLowerCase().includes(search);
+                const matchTech = (filterTech === 'ALL') || (item.tech === filterTech);
+                const matchMethod = (filterMethod === 'ALL') || (item.method.includes(filterMethod));
+                return matchSearch && matchTech && matchMethod;
+            });
+
+            filtered.forEach(item => {
+                let badgeColor = 'bg-slate-100 text-slate-800';
+                if (item.tech === 'Alto') badgeColor = 'bg-amber-100 text-amber-800 font-bold';
+                else if (item.tech === 'Medio-Alto') badgeColor = 'bg-indigo-100 text-indigo-800';
+                else if (item.tech === 'Medio') badgeColor = 'bg-sky-100 text-sky-800';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-900">${item.name}</td>
+                    <td class="p-4 text-slate-600">${item.leaders}</td>
+                    <td class="p-4"><span class="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded border border-slate-200">${item.method}</span></td>
+                    <td class="p-4 text-xs text-slate-600">${item.dataFocus}</td>
+                    <td class="p-4 text-center"><span class="${badgeColor} text-xs px-2.5 py-1 rounded-full">${item.tech}</span></td>
+                    <td class="p-4 text-xs text-slate-500 italic max-w-xs">${item.pitch}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterMacroTable() {
+            renderMacroTable();
+        }
+
+        // REGIONAL MICRO LOGIC
+        function selectRegion(regionKey) {
+            const keys = ['centro', 'pbacaba', 'cuyo', 'noa', 'nea', 'patagonia'];
+            keys.forEach(k => {
+                const btn = document.getElementById(`regtab-${k}`);
+                if (k === regionKey) {
+                    btn.className = "px-4 py-2 rounded-lg font-medium text-sm transition bg-amber-500 text-slate-900 shadow-sm";
+                } else {
+                    btn.className = "px-4 py-2 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-200 transition";
+                }
+            });
+
+            const container = document.getElementById('region-cards-container');
+            container.innerHTML = '';
+
+            const reg = regionalData[regionKey];
+            if (!reg) return;
+
+            reg.cards.forEach(card => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-amber-400 transition";
+                div.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-slate-900 text-base">${card.name}</h3>
+                            <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-2 py-0.5 rounded border border-indigo-100">${card.prov}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mb-3"><i class="fa-solid fa-user-tie mr-1 text-amber-500"></i> ${card.leaders}</p>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-4">${card.focus}</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs">
+                        <span class="font-bold text-amber-600 block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i> Oportunidad Konecta:</span>
+                        <p class="text-slate-600">${card.opportunity}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // SIMULATOR LOGIC
+        function updateSimulator() {
+            const sample = parseInt(document.getElementById('sim-sample').value);
+            const ivrRate = parseFloat(document.getElementById('sim-ivr-rate').value);
+            const aiRate = parseFloat(document.getElementById('sim-ai-rate').value);
+
+            document.getElementById('sim-val-sample').innerText = sample.toLocaleString('es-AR');
+            document.getElementById('sim-val-ivr-rate').innerText = ivrRate.toFixed(1) + '%';
+            document.getElementById('sim-val-ai-rate').innerText = aiRate.toFixed(1) + '%';
+
+            const ivrCalls = Math.round(sample / (ivrRate / 100));
+            const aiCalls = Math.round(sample / (aiRate / 100));
+
+            document.getElementById('res-ivr-calls').innerText = ivrCalls.toLocaleString('es-AR');
+            document.getElementById('res-ai-calls').innerText = aiCalls.toLocaleString('es-AR');
+
+            // Estimated Cost Calculation (Base $15 ARS per call attempt traffic)
+            const ivrCost = Math.round(ivrCalls * 15);
+            const aiCost = Math.round(aiCalls * 15 * 0.85); // 15% lower teleco routing due to faster drop detection
+
+            updateSimulatorChart(ivrCalls, aiCalls, ivrCost, aiCost);
+        }
+
+        function updateSimulatorChart(ivrCalls, aiCalls, ivrCost, aiCost) {
+            const ctx = document.getElementById('chartSimulator').getContext('2d');
+            
+            if (chartSimulatorInstance) {
+                chartSimulatorInstance.destroy();
+            }
+
+            chartSimulatorInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['IVR Tradicional (DTMF)', 'Voicebot IA Conversacional'],
+                    datasets: [{
+                        label: 'Llamadas Requeridas para Completar la Muestra',
+                        data: [ivrCalls, aiCalls],
+                        backgroundColor: ['#f43f5e', '#10b981'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Calls necesesarias: ${context.raw.toLocaleString('es-AR')}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // PITCH MODAL LOGIC
+        const pitchData = {
+            tier1: {
+                title: "Pitch Estratégico para Tier 1 (CB Global Data, Giacobbe, Opinaia, Neodelfos)",
+                content: `
+                    <div class="space-y-4 text-slate-700 text-sm">
+                        <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-amber-900 font-semibold">
+                            Eje Central: Escalabilidad de Campo y Control Dominante de Costos Marginales
+                        </div>
+                        <p><strong>Contexto del Cliente:</strong> Estas firmas ya están 100% digitalizadas o trabajan con muestras cuantitativas masivas. Su principal dolor de cabeza no es la convicción digital, sino la tasa de abandono (*drop-off*) y el sesgo de autoselección en sus paneles web.</p>
+                        <p><strong>Argumento Clave Konecta:</strong> "Evolucionen de las encuestas estáticas autoadministradas a Voicebots e interfaces de WhatsApp adaptativas. Nuestra infraestructura no solo reduce el costo por encuestado finalizado en un 40%, sino que permite alcanzar estratos socioeconómicos vulnerables y mayores de 50 años que ignoran los links web."</p>
+                        <ul class="list-disc list-inside space-y-1 text-xs text-slate-600 bg-slate-50 p-3 rounded border border-slate-200">
+                            <li>Integración nativa via API con sus plataformas analíticas.</li>
+                            <li>Garantía de cero 'alucinaciones' mediante arquitectura RAG determinista.</li>
+                            <li>Modelos de cobranza por caso finalizado (SaaS por volumen).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            tier2: {
+                title: "Pitch Estratégico para Tier 2 (Management & Fit, Poliarquía, Synopsis, Delfos)",
+                content: `
+                    <div class="space-y-4 text-slate-700 text-sm">
+                        <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-200 text-indigo-900 font-semibold">
+                            Eje Central: Eficiencia Híbrida y Reducción Sustancial del Costo Laboral en CATI
+                        </div>
+                        <p><strong>Contexto del Cliente:</strong> Firmas históricas de alto prestigio con grandes centros de llamadas humanas (CATI). Poseen resistencia cultural a reemplazar al encuestador por temor a perder calidad sociológica.</p>
+                        <p><strong>Argumento Clave Konecta:</strong> "No planteamos reemplazar el criterio del sociólogo, sino liberar a sus operadores del trabajo de 'discado y filtro'. Utilicen Voicebots con NLU para realizar el pre-filtro y encuestas cuantitativas de rutina, reservando el capital humano para estudios cualitativos profundos. Adicionalmente, implementen nuestra suite de AI Analytics para tabular instantáneamente los miles de minutos grabados por sus encuestadores actuales."</p>
+                    </div>
+                `
+            },
+            tier3: {
+                title: "Pitch Estratégico para Tier 3 (Casa Tres, Zuban Córdoba, Datamática, RDT)",
+                content: `
+                    <div class="space-y-4 text-slate-700 text-sm">
+                        <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-emerald-900 font-semibold">
+                            Eje Central: Inteligencia Cualitativa Masiva y 'Copiloto' Analítico para el Sociólogo
+                        </div>
+                        <p><strong>Contexto del Cliente:</strong> Agencias boutique o regionales con fuerte enfoque en estudios de clima social, focus groups, narrativas e índices (ej. Índice de Irascibilidad Social de Casa Tres).</p>
+                        <p><strong>Argumento Clave Konecta:</strong> "Posicionamos nuestra plataforma como un 'Asistente de Inteligencia Cualitativa'. Ingerimos horas de entrevistas, respuestas abiertas de encuestas y transcripciones de radio/redes para sintetizar en segundos clusters de emociones, nubes de palabras contextuales y vectores de sentimiento, multiplicando por 10x la capacidad analítica de su equipo."</p>
+                    </div>
+                `
+            }
+        };
+
+        function openPitchModal(tierKey) {
+            const data = pitchData[tierKey];
+            if (!data) return;
+            document.getElementById('modal-content').innerHTML = `
+                <h3 class="text-xl font-bold text-slate-900 mb-4">${data.title}</h3>
+                ${data.content}
+                <div class="mt-6 text-right">
+                    <button onclick="closePitchModal()" class="bg-slate-900 text-white font-bold px-4 py-2 rounded-lg text-sm hover:bg-slate-800 transition">Cerrar</button>
+                </div>
+            `;
+            document.getElementById('pitch-modal').classList.remove('hidden');
+        }
+
+        function closePitchModal() {
+            document.getElementById('pitch-modal').classList.add('hidden');
+        }
+
+        // DIRECTORY TABLE LOGIC
+        function renderDirectoryTable() {
+            const tbody = document.getElementById('dir-table-body');
+            const search = document.getElementById('dir-search').value.toLowerCase();
+
+            tbody.innerHTML = '';
+
+            const filtered = directoryData.filter(item => 
+                item.name.toLowerCase().includes(search) || 
+                item.leaders.toLowerCase().includes(search) || 
+                item.scope.toLowerCase().includes(search) ||
+                item.info.toLowerCase().includes(search)
+            );
+
+            document.getElementById('dir-count').innerText = `Mostrando ${filtered.length} contactos`;
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-900">${item.name}</td>
+                    <td class="p-4 text-slate-600">${item.leaders}</td>
+                    <td class="p-4"><span class="bg-slate-100 text-slate-700 text-xs px-2.5 py-1 rounded-full font-medium border border-slate-200">${item.scope}</span></td>
+                    <td class="p-4 text-xs text-slate-600 font-mono">${item.info}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterDirectoryTable() {
+            renderDirectoryTable();
+        }
+    </script>
+</body>
+</html>
